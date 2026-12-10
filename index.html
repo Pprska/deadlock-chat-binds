@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>CB_READY</title>
+<title>CB_LOADING</title>
 <!--
   Хранилище настроек мода Chat Binds для Deadlock.
   Мод открывает эту страницу в невидимой панели встроенного браузера игры,
@@ -9,9 +9,10 @@
   Идея моста (CitadelHTMLPanel + localStorage) — QOLLOCK: Predi_i, Hanturaya, BubbleGumXD.
 -->
 <script>
-var PART = 1000; // длина куска ответа в заголовке
+var PART = 800; // длина куска ответа: игра обрезает длинные заголовки
 
-function reply(r) { document.title = "CB_RES:" + encodeURIComponent(JSON.stringify(r)); }
+// значение уже закодировано (только ASCII), поэтому заголовок — обычный JSON
+function reply(r) { document.title = "CB_RES:" + JSON.stringify(r); }
 
 function handle() {
   var h = location.hash.slice(1);
@@ -25,6 +26,7 @@ function handle() {
       localStorage.setItem(key, m.val);
     } else if (m.op === "load") {
       var v = localStorage.getItem(key);
+      if (v !== null) v = encodeURIComponent(v); // режем закодированную строку, склеивает и декодирует мод
       if (v === null) { r.none = true; }
       else {
         var part = m.part || 0;
@@ -41,4 +43,5 @@ function handle() {
 
 window.addEventListener("hashchange", handle);
 handle();
+document.title = "CB_READY"; // только когда обработчик уже на месте
 </script>
