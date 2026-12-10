@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>CB_READY</title>
+<!--
+  Хранилище настроек мода Chat Binds для Deadlock.
+  Мод открывает эту страницу в невидимой панели встроенного браузера игры,
+  передаёт команды через #фрагмент адреса и читает ответ из заголовка страницы.
+  Данные лежат в localStorage встроенного браузера игры на компьютере игрока.
+  Идея моста (CitadelHTMLPanel + localStorage) — QOLLOCK: Predi_i, Hanturaya, BubbleGumXD.
+-->
+<script>
+var PART = 1000; // длина куска ответа в заголовке
+
+function reply(r) { document.title = "CB_RES:" + encodeURIComponent(JSON.stringify(r)); }
+
+function handle() {
+  var h = location.hash.slice(1);
+  if (!h) return;
+  var m;
+  try { m = JSON.parse(decodeURIComponent(h)); } catch (e) { return; }
+  var r = { id: m.id, ok: true };
+  try {
+    var key = "cb_" + m.key;
+    if (m.op === "save") {
+      localStorage.setItem(key, m.val);
+    } else if (m.op === "load") {
+      var v = localStorage.getItem(key);
+      if (v === null) { r.none = true; }
+      else {
+        var part = m.part || 0;
+        r.part = part;
+        r.total = Math.max(1, Math.ceil(v.length / PART));
+        r.val = v.slice(part * PART, (part + 1) * PART);
+      }
+    } else {
+      r.ok = false; r.err = "unknown op";
+    }
+  } catch (e) { r.ok = false; r.err = String(e); }
+  reply(r);
+}
+
+window.addEventListener("hashchange", handle);
+handle();
+</script>
